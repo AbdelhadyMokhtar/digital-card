@@ -75,17 +75,18 @@
     <h1 id="name">كارت أعمال</h1>
     <p class="tag" id="tag"></p>
     <div class="rule" aria-hidden="true"></div>
-    <img class="qr" id="qr" src="digital-card.png" alt="كود QR لفتح الكارت" width="260" height="260" />
+    <img class="qr" id="qr" src="digital-card.svg" alt="كود QR لفتح الكارت" width="260" height="260" />
     <p class="cta">امسح الكود وافتح الكارت</p>
     <p class="url" id="url"></p>
     <div class="actions">
       <button class="btn btn--primary" type="button" onclick="window.print()">اطبع الكارت</button>
-      <a class="btn" href="digital-card.png" download="digital-card.png">نزّل الكود</a>
+      <button class="btn" type="button" id="dl">نزّل الكود PNG</button>
     </div>
     <p class="note">
       للطباعة: كارت ٩ × ١٣ سم على ورق مقوى، أو استيكر على فاترينة العيادة.
+      زرار «نزّل الكود» بيطلّع صورة PNG بدقة ١٦٠٠ بكسل من نفس الفيكتور.
       لو غيّرت اللينك، ولّد كود جديد بالأمر:
-      <code>python3 tools/make_qr.py "اللينك الجديد"</code>
+      <code>python3 tools/make_qr.py "اللينك الجديد" --svg</code>
     </p>
     <a class="back" href="./">رجوع للكارت</a>
   </div>
@@ -98,6 +99,36 @@
     document.getElementById("url").textContent = url;
     document.title = "كود QR · " + (d.name || "كارت أعمال");
   }).catch(function () {});
+</script>
+<script>
+  /* تحويل الفيكتور لصورة PNG بدقة الطباعة، من غير أي مكتبة */
+  document.getElementById("dl").addEventListener("click", function () {
+    var btn = this, old = btn.textContent;
+    var size = 1600;
+    var img = new Image();
+    img.onload = function () {
+      var c = document.createElement("canvas");
+      c.width = size; c.height = size;
+      var ctx = c.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, size, size);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(img, 0, 0, size, size);
+      c.toBlob(function (blob) {
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "digital-card-qr.png";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+        btn.textContent = "اتنزّل ✓";
+        setTimeout(function () { btn.textContent = old; }, 2200);
+      }, "image/png");
+    };
+    img.onerror = function () { btn.textContent = "مش راضي يحمّل"; };
+    img.src = "digital-card.svg";
+  });
 </script>
 </body>
 </html>
