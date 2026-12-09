@@ -1,0 +1,290 @@
+/* ==========================================================================
+   كارت أعمال رقمي — JavaScript عادي، من غير أي مكتبة خارجية
+   كل البيانات بتيجي من data/card.json
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  var ICONS = {
+    instagram: "i-ig",
+    facebook: "i-fb",
+    tiktok: "i-tt",
+    linkedin: "i-in",
+    x: "i-x",
+    twitter: "i-x",
+    telegram: "i-tg",
+    whatsapp: "i-wa",
+    website: "i-link",
+    link: "i-link"
+  };
+
+  var el = function (id) { return document.getElementById(id); };
+  var toastEl = el("toast");
+  var toastTimer = 0;
+
+  function toast(msg) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.hidden = false;
+    requestAnimationFrame(function () { toastEl.classList.add("show"); });
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      toastEl.classList.remove("show");
+      setTimeout(function () { toastEl.hidden = true; }, 320);
+    }, 2600);
+  }
+
+  function buzz(ms) {
+    if (navigator.vibrate) { try { navigator.vibrate(ms || 12); } catch (e) {} }
+  }
+
+  function icon(id, cls) {
+    return '<svg class="i ' + (cls || "") + '" aria-hidden="true"><use href="#' + id + '"/></svg>';
+  }
+
+  /* ---------------------------- vCard ---------------------------- */
+  function vEsc(v) {
+    return String(v == null ? "" : v)
+      .replace(/\\/g, "\\\\")
+      .replace(/\r?\n/g, "\\n")
+      .replace(/,/g, "\\,")
+      .replace(/;/g, "\\;");
+  }
+
+  function buildVCard(d) {
+    var note = [d.bio, (d.services || []).join(" · ")].filter(Boolean).join(" | ");
+    var lines = [
+      "BEGIN:VCARD",
+      "VERSION:3.0",
+      "N:" + vEsc(d.lastName) + ";" + vEsc(d.firstName) + ";;;",
+      "FN:" + vEsc(d.name),
+      d.org ? "ORG:" + vEsc(d.org) : "",
+      d.title ? "TITLE:" + vEsc(d.title) : "",
+      d.phone ? "TEL;TYPE=CELL,VOICE:" + vEsc(d.phone) : "",
+      d.email ? "EMAIL;TYPE=INTERNET:" + vEsc(d.email) : "",
+      d.siteUrl ? "URL:" + vEsc(d.siteUrl) : "",
+      d.address ? "ADR;TYPE=WORK:;;" + vEsc(d.address) + ";;;;" : "",
+      note ? "NOTE:" + vEsc(note) : "",
+      "REV:" + new Date().toISOString().replace(/\.\d+Z$/, "Z"),
+      "END:VCARD"
+    ].filter(Boolean);
+    return lines.join("\r\n") + "\r\n";
+  }
+
+  function fileName(d) {
+    var base = (d.name || "contact").replace(/[\s\u200f\u200e]+/g, "-").replace(/[\\/:*?"<>|]/g, "");
+    return (base || "contact") + ".vcf";
+  }
+
+  function downloadVCard(d, btn) {
+    var text = buildVCard(d);
+    var blob = new Blob([text], { type: "text/vcard;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = fileName(d);
+    a.rel = "noopener";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+
+    buzz(14);
+    if (btn) {
+      var label = btn.querySelector("span");
+      var use = btn.querySelector("svg use");
+      var old = label ? label.textContent : "";
+      btn.classList.add("done");
+      if (use) use.setAttribute("href", "#i-check");
+      if (label) label.textContent = "تم الحفظ";
+      setTimeout(function () {
+        btn.classList.remove("done");
+        if (use) use.setAttribute("href", "#i-save");
+        if (label) label.textContent = old;
+      }, 2400);
+    }
+    toast("الكارت اتحمّل — افتح الملف وضيفه لجهات اتصالك");
+  }
+
+  /* ---------------------------- مشاركة ---------------------------- */
+  function copyText(txt) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(txt).catch(function () { return legacyCopy(txt); });
+    }
+    return Promise.resolve(legacyCopy(txt));
+  }
+
+  function legacyCopy(txt) {
+    var ta = document.createElement("textarea");
+    ta.value = txt;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    ta.remove();
+  }
+
+  function shareCard(d) {
+    var url = location.href;
+    var payload = {
+      title: d.name,
+      text: d.name + (d.title ? " — " + d.title : ""),
+      url: url
+    };
+    buzz(10);
+    if (navigator.share) {
+      navigator.share(payload).catch(function (err) {
+        if (err && err.name === "AbortError") return;
+        copyText(url).then(function () { toast("اتنسخ لينك الكارت"); });
+      });
+      return;
+    }
+    copyText(url).then(function () { toast("اتنسخ لينك الكارت"); });
+  }
+
+  /* ---------------------------- الرسم ---------------------------- */
+  function digits(v) { return String(v || "").replace(/[^\d+]/g, ""); }
+
+  function render(d) {
+    var name = d.name || "الكارت";
+
+    document.title = name + " · كارت أعمال";
+    var desc = document.querySelector('meta[name="description"]');
+    if (desc) desc.setAttribute("content", [d.title, d.org, d.bio].filter(Boolean).join(" — "));
+    var ogTitle = document.querySelector('meta[property="og:title"]');
+    if (ogTitle) ogTitle.setAttribute("content", name + " · كارت أعمال");
+
+    el("name").textContent = name;
+    el("title").textContent = d.title || "";
+    el("org").textContent = d.org || "";
+    el("bio").textContent = d.bio || "";
+
+    /* الصورة أو الحروف الأولى */
+    var initials = el("initials");
+    initials.textContent = d.initials || "";
+    var photo = el("photo");
+    if (d.photo) {
+      photo.alt = name;
+      photo.onerror = function () { photo.hidden = true; };
+      photo.onload = function () { photo.hidden = false; initials.style.visibility = "hidden"; };
+      photo.src = d.photo;
+    }
+
+    /* الخدمات */
+    var chips = el("chips");
+    (d.services || []).forEach(function (s) {
+      var li = document.createElement("li");
+      li.textContent = s;
+      chips.appendChild(li);
+    });
+    if (!chips.children.length) chips.hidden = true;
+
+    /* أزرار التواصل */
+    var wa = digits(d.whatsapp || d.phone);
+    var aWa = el("aWa");
+    if (wa) {
+      aWa.href = "https://wa.me/" + wa + (d.whatsappMessage ? "?text=" + encodeURIComponent(d.whatsappMessage) : "");
+    } else { aWa.hidden = true; }
+
+    var aCall = el("aCall");
+    if (d.phone) { aCall.href = "tel:" + digits(d.phone); } else { aCall.hidden = true; }
+
+    var aMail = el("aMail");
+    if (d.email) {
+      aMail.href = "mailto:" + d.email + (d.emailSubject ? "?subject=" + encodeURIComponent(d.emailSubject) : "");
+    } else { aMail.hidden = true; }
+
+    /* السوشيال */
+    var social = el("social");
+    (d.links || []).forEach(function (l) {
+      if (!l || !l.url) return;
+      var li = document.createElement("li");
+      var a = document.createElement("a");
+      a.href = l.url;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.innerHTML = icon(ICONS[String(l.type || "").toLowerCase()] || "i-link");
+      var span = document.createElement("span");
+      span.textContent = l.label || l.type || "لينك";
+      a.appendChild(span);
+      li.appendChild(a);
+      social.appendChild(li);
+    });
+    if (!social.children.length) social.hidden = true;
+
+    /* العنوان والمواعيد */
+    var info = el("info");
+    if (d.address) {
+      var li1 = document.createElement("li");
+      var addrHtml = icon("i-pin") + '<span class="v">' + escapeHtml(d.address) + "</span>";
+      if (d.mapUrl) {
+        li1.innerHTML = '<a href="' + d.mapUrl + '" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:10px;width:100%">' +
+          addrHtml + icon("i-link", "chev") + "</a>";
+      } else {
+        li1.innerHTML = addrHtml;
+      }
+      info.appendChild(li1);
+    }
+    if (d.hours) {
+      var li2 = document.createElement("li");
+      li2.innerHTML = icon("i-clock") + '<span class="v">' + escapeHtml(d.hours) + "</span>";
+      info.appendChild(li2);
+    }
+    if (!info.children.length) info.hidden = true;
+
+    /* الفوتر */
+    el("foot").innerHTML = "<b>" + escapeHtml(name) + "</b> · كارت رقمي بيتفتح من غير تطبيق";
+
+    /* حركات الدخول */
+    var order = 0;
+    Array.prototype.forEach.call(
+      document.querySelectorAll(".actions, .cta-row, .social, .info, .chips, .bio, .role, .org"),
+      function (node) {
+        if (node.hidden) return;
+        node.classList.add("rise");
+        node.style.setProperty("--i", order++);
+      }
+    );
+    requestAnimationFrame(function () {
+      el("card").classList.add("in");
+      Array.prototype.forEach.call(document.querySelectorAll(".rise"), function (n) { n.classList.add("in"); });
+    });
+  }
+
+  function escapeHtml(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  /* ---------------------------- التشغيل ---------------------------- */
+  function fail() {
+    var main = el("card");
+    if (main) main.hidden = true;
+    var p = document.createElement("p");
+    p.className = "load-error";
+    p.textContent = "الكارت مش راضي يفتح. اتأكد من اتصالك وجرّب تحديث الصفحة.";
+    document.querySelector(".wrap").appendChild(p);
+  }
+
+  function start() {
+    var pending = window.__card || fetch("data/card.json").then(function (r) {
+      if (!r.ok) throw new Error("card.json: " + r.status);
+      return r.json();
+    });
+
+    pending.then(function (d) {
+      render(d);
+      el("save").addEventListener("click", function () { downloadVCard(d, el("save")); });
+      el("share").addEventListener("click", function () { shareCard(d); });
+    }).catch(fail);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start);
+  } else {
+    start();
+  }
+})();
