@@ -21,7 +21,7 @@
 | `app.js` | قراءة `card.json`، بناء الكارت، توليد vCard، والمشاركة |
 | `data/card.json` | **بيانات الشخص** — ده الملف اللي بتعدّله لأي عميل |
 | `qr.html` | صفحة كارت QR للطباعة (٩ × ١٣ سم) |
-| `digital-card.png` | صورة كود QR جاهزة |
+| `digital-card.svg` | كود QR فيكتور جاهز للطباعة (بيتحوّل PNG من صفحة `qr.html`) |
 | `tools/make_qr.py` | مولّد أكواد QR (بايثون ٣، من غير أي مكتبة) |
 | `sales.md` | عرض البيع ورسالة الواتساب |
 
@@ -75,10 +75,12 @@ python3 -m http.server 8000
 5. **كود QR:** ولّد واحد جديد باللينك:
 
    ```bash
-   python3 tools/make_qr.py "https://abdelhadymokhtar.github.io/digital-card/" --out digital-card.png --size 1600
+   python3 tools/make_qr.py "https://abdelhadymokhtar.github.io/digital-card/" --svg
    ```
 
-   ولو عايز نسخة فيكتور للطباعة الكبيرة: زوّد `--svg`.
+   بيطلع `digital-card.png` (صورة جاهزة) و`digital-card.svg` (فيكتور للطباعة الكبيرة).
+   الصورة اللي في الريبو فيكتور، ولو عايز PNG بدقة عالية اضغط **«نزّل الكود PNG»**
+   في صفحة `qr.html` — بيتولّد في المتصفح على طول.
 
 **وقت التنفيذ الحقيقي: ٥–١٠ دقايق للعميل الواحد.**
 
@@ -88,7 +90,7 @@ python3 -m http.server 8000
 
 1. اعمل ريبو جديد اسمه `digital-card` واخليه **Public**.
 2. ارفع كل الملفات في الروت (`index.html`، `styles.css`، `app.js`، `data/card.json`،
-   `qr.html`، `digital-card.png`، `README.md`).
+   `qr.html`، `digital-card.svg`، `README.md`).
 3. من **Settings ← Pages**: اختار `Deploy from a branch` ← `main` ← `/ (root)` ← **Save**.
 4. استنى دقيقة، واللينك بيبقى: `https://<اسم-الحساب>.github.io/digital-card/`.
 
