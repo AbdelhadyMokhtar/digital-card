@@ -1,0 +1,423 @@
+/* ==========================================================================
+   كارت أعمال رقمي — ستايل واحد، من غير أي مكتبة خارجية
+   عدّل الألوان من :root بس، والباقي هيمشي معاك.
+   ========================================================================== */
+
+:root{
+  --bg:#0c0b0a;
+  --surface:#171513;
+  --surface-2:#201d19;
+  --line:rgba(247,241,231,.09);
+  --line-strong:rgba(247,241,231,.16);
+  --text:#f7f1e7;
+  --muted:#a89b8a;
+  --dim:#7d7266;
+  --gold:#e9b95e;
+  --gold-2:#d3a044;
+  --gold-soft:rgba(233,185,94,.13);
+  --wa:#1fa855;
+  --r:26px;
+  --r-sm:16px;
+  --shadow:0 34px 70px -34px rgba(0,0,0,.95),0 2px 0 rgba(255,255,255,.03) inset;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --spring:cubic-bezier(.34,1.56,.64,1);
+  --safe-b:env(safe-area-inset-bottom,0px);
+  --font:system-ui,-apple-system,"Segoe UI","Noto Sans Arabic",Tahoma,"Geeza Pro",sans-serif;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none !important}
+html{-webkit-text-size-adjust:100%}
+
+body{
+  margin:0;
+  min-height:100dvh;
+  font-family:var(--font);
+  color:var(--text);
+  background:
+    radial-gradient(760px 460px at 50% -10%,rgba(233,185,94,.14),transparent 64%),
+    radial-gradient(620px 420px at 108% 12%,rgba(211,160,68,.08),transparent 60%),
+    var(--bg);
+  background-attachment:fixed;
+  -webkit-font-smoothing:antialiased;
+  line-height:1.6;
+  overflow-x:hidden;
+}
+
+/* حبيبات خفيفة تدي إحساس ورق */
+body::after{
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:1;
+  opacity:.035;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+a{color:inherit;text-decoration:none}
+
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:10px}
+
+/* ============================ التخطيط ============================ */
+.wrap{
+  position:relative;
+  z-index:2;
+  width:100%;
+  max-width:452px;
+  margin:0 auto;
+  padding:26px 16px calc(30px + var(--safe-b));
+  display:grid;
+  gap:16px;
+}
+
+.card{
+  position:relative;
+  border-radius:var(--r);
+  background:linear-gradient(180deg,#1a1714,#131110 62%);
+  border:1px solid var(--line-strong);
+  box-shadow:var(--shadow);
+  overflow:hidden;
+  opacity:0;
+  transform:translateY(20px) scale(.985);
+}
+.card.in{animation:cardIn .72s var(--ease) forwards}
+
+@keyframes cardIn{
+  from{opacity:0;transform:translateY(20px) scale(.985)}
+  to{opacity:1;transform:none}
+}
+
+/* ============================ الغلاف والصورة ============================ */
+.cover{
+  position:relative;
+  height:124px;
+  overflow:hidden;
+  background:linear-gradient(165deg,#2c241b,#191512 72%);
+}
+.cover-glow{
+  position:absolute;
+  inset-inline:-30%;
+  top:-140px;
+  height:300px;
+  background:radial-gradient(closest-side,rgba(233,185,94,.34),transparent 70%);
+  filter:blur(4px);
+  animation:breathe 9s ease-in-out infinite;
+}
+@keyframes breathe{
+  0%,100%{opacity:.75;transform:translateY(0) scale(1)}
+  50%{opacity:1;transform:translateY(6px) scale(1.06)}
+}
+.cover-lines{
+  position:absolute;
+  inset:0;
+  opacity:.5;
+  background-image:repeating-linear-gradient(115deg,rgba(247,241,231,.05) 0 1px,transparent 1px 11px);
+  mask-image:linear-gradient(180deg,#000,transparent 92%);
+  -webkit-mask-image:linear-gradient(180deg,#000,transparent 92%);
+}
+
+.avatar{
+  position:absolute;
+  inset-inline:0;
+  bottom:-50px;
+  margin-inline:auto;
+  width:100px;
+  height:100px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+  background:linear-gradient(165deg,#f2d9a8,#d8a851 58%,#b7822f);
+  border:3px solid #151210;
+  box-shadow:0 18px 34px -16px rgba(0,0,0,.9),0 0 0 5px rgba(233,185,94,.12);
+}
+.avatar-initials{
+  font-size:30px;
+  font-weight:800;
+  letter-spacing:-.5px;
+  color:#241a08;
+  text-shadow:0 1px 0 rgba(255,255,255,.35);
+}
+.avatar img{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+.avatar-ring{
+  position:absolute;
+  inset:-1px;
+  border-radius:50%;
+  background:conic-gradient(from 0deg,rgba(255,255,255,.55),transparent 32%,transparent 62%,rgba(255,255,255,.35));
+  mix-blend-mode:overlay;
+  opacity:.65;
+  pointer-events:none;
+}
+
+/* ============================ النصوص ============================ */
+.body{padding:64px 20px 22px;text-align:center}
+
+.name{
+  margin:0;
+  font-size:clamp(23px,6.6vw,27px);
+  line-height:1.2;
+  font-weight:800;
+  letter-spacing:-.3px;
+  background:linear-gradient(180deg,#fff9ee,#e9d6b4);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+.role{
+  margin:7px 0 0;
+  font-size:14px;
+  font-weight:600;
+  color:var(--gold);
+  letter-spacing:.1px;
+}
+.org{
+  margin:3px 0 0;
+  font-size:12.5px;
+  color:var(--dim);
+}
+.bio{
+  margin:14px auto 0;
+  max-width:34ch;
+  font-size:13.5px;
+  line-height:1.85;
+  color:var(--muted);
+}
+
+.chips{
+  list-style:none;
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:7px;
+  margin:16px 0 0;
+  padding:0;
+}
+.chips li{
+  padding:6px 11px;
+  border-radius:999px;
+  font-size:11.5px;
+  font-weight:600;
+  color:#e3d3b3;
+  background:var(--gold-soft);
+  border:1px solid rgba(233,185,94,.2);
+}
+
+/* ============================ الأزرار الأساسية ============================ */
+.actions{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px;
+  margin-top:20px;
+}
+.act{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  padding:13px 6px 12px;
+  border-radius:var(--r-sm);
+  font-size:12.5px;
+  font-weight:700;
+  color:#efe6d6;
+  background:rgba(255,255,255,.04);
+  border:1px solid var(--line);
+  transition:transform .18s var(--spring),border-color .25s,background .25s,color .25s,box-shadow .25s;
+}
+.act .i{width:21px;height:21px;stroke-width:1.8}
+.act:active{transform:scale(.94)}
+@media (hover:hover){
+  .act:hover{border-color:rgba(233,185,94,.4);background:rgba(233,185,94,.08);color:#fff6e6}
+}
+.act--wa{
+  color:#c8f5da;
+  background:linear-gradient(175deg,rgba(31,168,85,.2),rgba(31,168,85,.09));
+  border-color:rgba(31,168,85,.36);
+  box-shadow:0 12px 24px -18px rgba(31,168,85,.9);
+}
+@media (hover:hover){
+  .act--wa:hover{background:linear-gradient(175deg,rgba(31,168,85,.3),rgba(31,168,85,.14));border-color:rgba(31,168,85,.55)}
+}
+
+/* ============================ حفظ + مشاركة ============================ */
+.cta-row{
+  display:grid;
+  grid-template-columns:1fr auto;
+  gap:8px;
+  margin-top:10px;
+}
+.save{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  height:52px;
+  border-radius:var(--r-sm);
+  font-size:14px;
+  font-weight:800;
+  color:#221a09;
+  background:linear-gradient(175deg,#f0c877,var(--gold-2));
+  box-shadow:0 16px 30px -18px rgba(233,185,94,.9),0 1px 0 rgba(255,255,255,.45) inset;
+  transition:transform .18s var(--spring),filter .25s,box-shadow .25s;
+}
+.save .i{width:19px;height:19px;stroke-width:2.1}
+.save:active{transform:scale(.965)}
+@media (hover:hover){
+  .save:hover{filter:brightness(1.05);box-shadow:0 20px 34px -18px rgba(233,185,94,1),0 1px 0 rgba(255,255,255,.5) inset}
+}
+.save.done{
+  background:linear-gradient(175deg,#8fe0b0,#3fae74);
+  color:#0d2417;
+}
+.icon-btn{
+  width:52px;
+  height:52px;
+  display:grid;
+  place-items:center;
+  border-radius:var(--r-sm);
+  color:var(--muted);
+  background:rgba(255,255,255,.04);
+  border:1px solid var(--line);
+  transition:transform .18s var(--spring),color .25s,border-color .25s,background .25s;
+}
+.icon-btn .i{width:20px;height:20px}
+.icon-btn:active{transform:scale(.93)}
+@media (hover:hover){
+  .icon-btn:hover{color:var(--gold);border-color:rgba(233,185,94,.4);background:rgba(233,185,94,.08)}
+}
+
+/* ============================ السوشيال ============================ */
+.social{
+  list-style:none;
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:7px;
+  margin:18px 0 0;
+  padding:0;
+}
+.social a{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:7px 12px 7px 10px;
+  border-radius:999px;
+  font-size:12px;
+  font-weight:600;
+  color:var(--muted);
+  background:rgba(255,255,255,.035);
+  border:1px solid var(--line);
+  transition:transform .18s var(--spring),color .22s,border-color .22s,background .22s;
+}
+.social .i{width:16px;height:16px;stroke-width:1.7}
+.social a:active{transform:scale(.95)}
+@media (hover:hover){
+  .social a:hover{color:var(--gold);border-color:rgba(233,185,94,.38);background:rgba(233,185,94,.07)}
+}
+
+/* ============================ بيانات العيادة ============================ */
+.info{
+  list-style:none;
+  margin:18px 0 0;
+  padding:0;
+  text-align:start;
+}
+.info li{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:11px 2px;
+  font-size:12.5px;
+  color:#d6cab6;
+  border-top:1px solid var(--line);
+}
+.info li:first-child{border-top:0}
+.info .i{width:17px;height:17px;color:var(--gold);opacity:.9}
+.info .v{flex:1;min-width:0}
+.info a.v{transition:color .2s}
+@media (hover:hover){
+  .info a.v:hover{color:var(--gold)}
+}
+.info .chev{width:14px;height:14px;color:var(--dim);transform:scaleX(-1)}
+
+/* ============================ الفوتر والتوست ============================ */
+.foot{
+  margin:0;
+  text-align:center;
+  font-size:11px;
+  color:var(--dim);
+  line-height:1.7;
+}
+.foot b{color:#b9a98f;font-weight:600}
+
+.toast{
+  position:fixed;
+  z-index:70;
+  inset-inline:0;
+  bottom:calc(22px + var(--safe-b));
+  margin-inline:auto;
+  width:max-content;
+  max-width:88vw;
+  padding:10px 18px;
+  border-radius:999px;
+  font-size:12.5px;
+  font-weight:700;
+  color:#fdf8ef;
+  background:rgba(38,33,28,.97);
+  border:1px solid rgba(247,241,231,.14);
+  box-shadow:0 18px 34px -18px rgba(0,0,0,.95);
+  opacity:0;
+  transform:translateY(10px);
+  transition:opacity .28s,transform .28s var(--ease);
+  pointer-events:none;
+}
+.toast.show{opacity:1;transform:translateY(0)}
+
+.load-error{
+  max-width:420px;
+  margin:40px auto;
+  padding:18px;
+  text-align:center;
+  font-size:14px;
+  color:var(--muted);
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--r-sm);
+}
+
+/* ============================ حركات الدخول ============================ */
+.rise{opacity:0}
+.rise.in{animation:rise .6s var(--ease) forwards;animation-delay:calc(var(--i,0) * 60ms)}
+@keyframes rise{
+  from{opacity:0;transform:translateY(12px)}
+  to{opacity:1;transform:none}
+}
+
+/* ============================ شاشات أكبر ============================ */
+@media (min-width:720px){
+  .wrap{padding-top:44px;padding-bottom:44px;gap:18px}
+  .cover{height:146px}
+  .avatar{width:116px;height:116px;bottom:-58px}
+  .avatar-initials{font-size:34px}
+  .body{padding:74px 30px 26px}
+  .bio{font-size:14px}
+  .act{padding:15px 8px 14px;font-size:13px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-delay:0ms !important;transition-duration:.001ms !important}
+  .card{opacity:1;transform:none}
+  .rise{opacity:1}
+  .cover-glow{animation:none}
+}
