@@ -1,0 +1,27 @@
+{
+  "name": "د. سلمى عبد الرحمن",
+  "firstName": "سلمى",
+  "lastName": "عبد الرحمن",
+  "initials": "س ع",
+  "title": "طبيبة أسنان · تجميل وتقويم",
+  "org": "عيادة سمايل لاين",
+  "bio": "أسنان هادية من غير وجع، وإيد خفيفة بتخلّص الشغل في جلسة واحدة. متخصصة في تجميل الأسنان والتقويم الشفاف، وبتحسبلك التكلفة قبل ما نبدأ.",
+  "photo": "",
+  "phone": "+201000000000",
+  "whatsapp": "201000000000",
+  "whatsappMessage": "أهلاً د. سلمى 👋 عايزة أحجز ميعاد عند حضرتك",
+  "email": "salma@example.com",
+  "emailSubject": "حجز ميعاد",
+  "address": "١٢ شارع ٩، المعادي، القاهرة",
+  "mapUrl": "https://www.google.com/maps/search/?api=1&query=Maadi%2C+Cairo",
+  "hours": "السبت – الخميس · ١ م – ٩ م",
+  "services": ["تجميل الأسنان", "تقويم شفاف", "تبييض بالليزر", "زراعة"],
+  "links": [
+    { "type": "instagram", "label": "إنستجرام", "url": "https://www.instagram.com/" },
+    { "type": "facebook", "label": "فيسبوك", "url": "https://www.facebook.com/" },
+    { "type": "tiktok", "label": "تيك توك", "url": "https://www.tiktok.com/" },
+    { "type": "linkedin", "label": "لينكدإن", "url": "https://www.linkedin.com/" }
+  ],
+  "siteUrl": "https://abdelhadymokhtar.github.io/digital-card/",
+  "note": "الكارت الرقمي لـ د. سلمى عبد الرحمن — عيادة سمايل لاين"
+}
