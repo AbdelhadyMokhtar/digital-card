@@ -36,7 +36,7 @@
 
   /* ---------- معاينة رسالة واتساب (نسخة تجريبية) ---------- */
   /* الرقم في الملفات placeholder، فبدل ما نفتح واتساب على رقم وهمي بنعرض الرسالة */
-  function demoPreview(text, note) {
+  function demoPreview(text, note, title) {
     var old = document.getElementById("demoPreview");
     if (old && old.parentNode) old.parentNode.removeChild(old);
 
@@ -44,7 +44,7 @@
     wrap.id = "demoPreview";
     wrap.setAttribute("role", "dialog");
     wrap.setAttribute("aria-modal", "true");
-    wrap.setAttribute("aria-label", "معاينة رسالة واتساب");
+    wrap.setAttribute("aria-label", title || "معاينة رسالة واتساب");
     wrap.style.cssText = "position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(8,7,6,.74)";
 
     var box = document.createElement("div");
@@ -54,7 +54,7 @@
     head.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px";
     var h = document.createElement("b");
     h.style.cssText = "font-size:15px";
-    h.textContent = "معاينة رسالة واتساب";
+    h.textContent = title || "معاينة رسالة واتساب";
     var x = document.createElement("button");
     x.type = "button";
     x.setAttribute("aria-label", "قفل");
@@ -118,12 +118,14 @@
   }
 
   function buildVCard(d) {
-    var note = [d.bio, (d.services || []).join(" · ")].filter(Boolean).join(" | ");
+    /* في النسخة التجريبية بنحط «(تجريبي)» جنب الاسم عشان أي حد يحفظ الكونتاكت يعرف */
+    var demo = d.demo !== false;
+    var note = [d.bio, (d.services || []).join(" · "), demo ? "نسخة تجريبية: البيانات والرقم وهميين" : ""].filter(Boolean).join(" | ");
     var lines = [
       "BEGIN:VCARD",
       "VERSION:3.0",
       "N:" + vEsc(d.lastName) + ";" + vEsc(d.firstName) + ";;;",
-      "FN:" + vEsc(d.name),
+      "FN:" + vEsc((d.name || "") + (demo ? " (تجريبي)" : "")),
       d.org ? "ORG:" + vEsc(d.org) : "",
       d.title ? "TITLE:" + vEsc(d.title) : "",
       d.phone ? "TEL;TYPE=CELL,VOICE:" + vEsc(d.phone) : "",
@@ -169,7 +171,7 @@
         if (label) label.textContent = old;
       }, 2400);
     }
-    toast("الكارت اتحمّل — افتح الملف وضيفه لجهات اتصالك");
+    toast(d.demo !== false ? "الكارت اتحمّل (نسخة تجريبية) — افتح الملف وضيفه لجهات اتصالك" : "الكارت اتحمّل — افتح الملف وضيفه لجهات اتصالك");
   }
 
   /* ---------------------------- مشاركة ---------------------------- */
@@ -260,11 +262,27 @@
     } else { aWa.hidden = true; }
 
     var aCall = el("aCall");
-    if (d.phone) { aCall.href = "tel:" + digits(d.phone); } else { aCall.hidden = true; }
+    if (d.phone) {
+      /* نسخة تجريبية: مفيش اتصال على رقم placeholder */
+      aCall.href = "#";
+      aCall.addEventListener("click", function (e) {
+        e.preventDefault();
+        demoPreview("الاتصال على: " + digits(d.phone),
+          "ده رقم تجريبي مش بتاع حد، ومفيش اتصال بيتعمل. الرقم الحقيقي بيتحط في data/card.json → phone، والزرار في النسخة الحقيقية بيفتح الاتصال على طول.",
+          "معاينة زرار الاتصال");
+      });
+    } else { aCall.hidden = true; }
 
     var aMail = el("aMail");
     if (d.email) {
-      aMail.href = "mailto:" + d.email + (d.emailSubject ? "?subject=" + encodeURIComponent(d.emailSubject) : "");
+      /* نسخة تجريبية: مفيش بريد على عنوان example.com */
+      aMail.href = "#";
+      aMail.addEventListener("click", function (e) {
+        e.preventDefault();
+        demoPreview("إلى: " + d.email + (d.emailSubject ? "\nالموضوع: " + d.emailSubject : ""),
+          "ده بريد تجريبي (example.com)، ومفيش رسالة بتتبعت. البريد الحقيقي بيتحط في data/card.json → email، والزرار في النسخة الحقيقية بيفتح تطبيق البريد برسالة جاهزة.",
+          "معاينة زرار البريد");
+      });
     } else { aMail.hidden = true; }
 
     /* السوشيال */
